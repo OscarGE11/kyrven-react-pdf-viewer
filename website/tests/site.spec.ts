@@ -35,6 +35,34 @@ test('renders the real WASM reader and supports code, local files and docs', asy
   expect(errors).toEqual([]);
 });
 
+test('remembers each PDF rotation across openings', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('canvas').first();
+  const rotateLeft = page.getByRole('button', { name: 'Rotate left', exact: true });
+  const rotateRight = page.getByRole('button', { name: 'Rotate right', exact: true });
+  const orientation = (angle: number) => expect(canvas).toHaveAttribute('style', new RegExp(`rotate\\(${angle}deg\\)`));
+
+  await orientation(0);
+  await rotateRight.click();
+  await orientation(90);
+  await page.reload();
+  await orientation(90);
+
+  await page.locator('input[type=file]').setInputFiles('public/sample.pdf');
+  await expect(page.locator('.document-caption')).toContainText('sample.pdf');
+  await orientation(0);
+  await rotateLeft.click();
+  await orientation(270);
+
+  await page.getByRole('button', { name: 'Reset to sample PDF' }).click();
+  await orientation(90);
+  await rotateLeft.click();
+  await page.reload();
+  await orientation(0);
+  await page.locator('input[type=file]').setInputFiles('public/sample.pdf');
+  await orientation(270);
+});
+
 test('mobile pages stay inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ['/', '/docs/']) {
