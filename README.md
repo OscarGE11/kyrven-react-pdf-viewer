@@ -53,7 +53,9 @@ export default {
 | `accentColor` | Initial custom accent in hexadecimal, for example `#7464D8`. Accepts three or six digits. |
 | `downloadName` | Optional filename for the downloaded PDF. Defaults to the source filename or `documento.pdf`. |
 
-Pass these fields in the `options` prop. Readers can change the layout from the Options button and choose light, dark or system appearance when the application allows it. The viewer remembers the preference for the current site in the browser. System appearance follows the browser color scheme and updates when it changes. Set `theme: "custom"` and `accentColor` in code to use your own palette. The download button saves the original PDF bytes. The component also accepts `onLoad(pageCount)`, `onPageChange(page)` and `onError(error)`. It displays rasterized pages with zoom and navigation. Text selection, search and interactive forms are outside the current feature set.
+Pass these fields in the `options` prop. Readers can change the layout from the Options button and choose light, dark or system appearance when the application allows it. The viewer remembers the preference for the current site in the browser. System appearance follows the browser color scheme and updates when it changes. Set `theme: "custom"` and `accentColor` in code to use your own palette. The download button saves the original PDF bytes. The component also accepts `onLoad(pageCount)`, `onPageChange(page)`, `onRotationChange(rotation)` and `onError(error)`. It displays rasterized pages with zoom and navigation. Text selection, search and interactive forms are outside the current feature set.
+
+`onRotationChange` fires when a reader uses a rotation control and returns the resulting clockwise angle (`0`, `90`, `180` or `270`). To remember the angle between openings, save it using your application's document ID and supply it as `options.initialRotation` the next time the document opens. Keep `initialRotation` fixed while that document is open. The viewer keeps the angle in memory for the current opening.
 
 ## PDF and image viewer
 

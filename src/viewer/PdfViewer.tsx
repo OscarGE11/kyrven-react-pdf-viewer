@@ -32,6 +32,7 @@ export interface PdfViewerProps {
   labels?: ViewerLabels
   onLoad?: (pageCount: number) => void
   onPageChange?: (page: number) => void
+  onRotationChange?: (rotation: ViewerRotation) => void
   onError?: (error: Error) => void
 }
 
@@ -59,6 +60,7 @@ export function Viewer({
   labels: overrides,
   onLoad,
   onPageChange,
+  onRotationChange,
   onError,
 }: PdfViewerProps & { engine?: EngineAssets; acceptImages?: boolean }) {
   const labels = { ...defaultLabels, ...Object.fromEntries(
@@ -184,6 +186,7 @@ export function Viewer({
     const angle = ((rotation + amount + 360) % 360) as ViewerRotation
     setRotation(angle)
     view.current?.setView(zoomMode, angle)
+    onRotationChange?.(angle)
   }
 
   const style = theme === 'custom' ? { '--krpdf-accent': accentColor } as CSSProperties : undefined
