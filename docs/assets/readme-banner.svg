@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Kyrven React PDF Viewer — Rust and WebAssembly PDF rendering for React">
+  <defs>
+    <linearGradient id="scan-falloff" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2CFF05" stop-opacity="0" />
+      <stop offset="100%" stop-color="#2CFF05" stop-opacity="0.18" />
+    </linearGradient>
+    <clipPath id="doc-top">
+      <rect x="760" y="34" width="380" height="148" />
+    </clipPath>
+    <clipPath id="doc-bottom">
+      <rect x="760" y="182" width="380" height="108" />
+    </clipPath>
+    <pattern id="halftone-bg" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="0.9" fill="#EDEDED" fill-opacity="0.14" />
+    </pattern>
+    <pattern id="halftone-accent" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.7" fill="#2CFF05" />
+    </pattern>
+    <pattern id="halftone-white" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.5" fill="#EDEDED" />
+    </pattern>
+  </defs>
+
+  <!-- Carbon-graphite darkroom card -->
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="16" fill="#111213" stroke="#26282C" />
+
+  <!-- Subtle top & bottom calibration ticks -->
+  <g stroke="#EDEDED" stroke-opacity="0.08" stroke-width="1">
+    <line x1="72" y1="1" x2="72" y2="8" />
+    <line x1="144" y1="1" x2="144" y2="8" />
+    <line x1="216" y1="1" x2="216" y2="8" />
+    <line x1="288" y1="1" x2="288" y2="8" />
+    <line x1="360" y1="1" x2="360" y2="8" />
+    <line x1="432" y1="1" x2="432" y2="8" />
+    <line x1="504" y1="1" x2="504" y2="8" />
+    <line x1="576" y1="1" x2="576" y2="8" />
+    <line x1="648" y1="1" x2="648" y2="8" />
+    <line x1="720" y1="1" x2="720" y2="8" />
+    <line x1="792" y1="1" x2="792" y2="8" />
+    <line x1="864" y1="1" x2="864" y2="8" />
+    <line x1="936" y1="1" x2="936" y2="8" />
+    <line x1="1008" y1="1" x2="1008" y2="8" />
+    <line x1="1080" y1="1" x2="1080" y2="8" />
+    <line x1="1128" y1="1" x2="1128" y2="8" />
+  </g>
+
+  <!-- Signature print registration crop marks -->
+  <g fill="none" stroke-width="1.25">
+    <path d="M24 36 V24 H36" stroke="#2CFF05" />
+    <path d="M1164 24 H1176 V36" stroke="#EDEDED" stroke-opacity="0.22" />
+    <path d="M24 284 V296 H36" stroke="#EDEDED" stroke-opacity="0.22" />
+    <path d="M1164 296 H1176 V284" stroke="#EDEDED" stroke-opacity="0.22" />
+  </g>
+
+  <!-- Left column: Brand identity & value proposition -->
+  <g transform="translate(64, 64)">
+    <!-- Folded-spread Kyrven mark -->
+    <g transform="scale(0.68)" fill="#2CFF05">
+      <path d="M7 12C17 12 25 16 29 23V57C23 50 16 46 7 46Z" />
+      <path d="M35 23C38 17 42 13 47 10V24H58V43C48 45 40 50 35 57Z" />
+      <path d="M51 9L60 20H51Z" />
+    </g>
+    <text x="58" y="31" fill="#EDEDED" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="600" letter-spacing="-0.4">kyrven</text>
+    <rect x="148" y="12" width="126" height="24" rx="5" fill="#17181A" stroke="#282B30" />
+    <text x="160" y="28" fill="#A1A3A8" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">react-pdf-viewer</text>
+
+    <!-- Main headline -->
+    <text x="0" y="102" fill="#EDEDED" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="44" font-weight="500" letter-spacing="-1.1">A Rust PDF viewer</text>
+    <text x="0" y="150" fill="#EDEDED" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="44" font-weight="500" letter-spacing="-1.1">for React apps</text>
+
+    <!-- Technical spec line with warm amber & phosphor accents -->
+    <text x="0" y="192" fill="#A1A3A8" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16">Hayro parses and rasterizes PDFs and images in a browser web worker</text>
+
+    <!-- Quiet monospace capability strip -->
+    <g transform="translate(0, 218)" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <circle cx="4" cy="-4" r="3" fill="#2CFF05" />
+      <text x="14" y="0" fill="#EDEDED">Hayro Rust/WASM</text>
+      <text x="140" y="0" fill="#555860">·</text>
+      <text x="156" y="0" fill="#F2B866">React 18 &amp; 19</text>
+      <text x="266" y="0" fill="#555860">·</text>
+      <text x="282" y="0" fill="#A1A3A8">Browser-local processing</text>
+      <text x="470" y="0" fill="#555860">·</text>
+      <text x="486" y="0" fill="#A1A3A8">MIT</text>
+    </g>
+  </g>
+
+  <!-- Right column: Optical Vector -> Raster bench panel -->
+  <g>
+    <rect x="752" y="34" width="388" height="252" rx="12" fill="#0C0D0E" stroke="#24262A" />
+
+    <!-- Document sheet: upper half (Rasterized halftone output) -->
+    <g clip-path="url(#doc-top)">
+      <rect x="826" y="54" width="240" height="212" fill="#151618" stroke="#2B2E33" />
+      <rect x="826" y="54" width="240" height="212" fill="url(#halftone-bg)" />
+      <!-- Rasterized headline bars -->
+      <rect x="850" y="76" width="144" height="12" fill="url(#halftone-white)" />
+      <rect x="850" y="94" width="104" height="12" fill="url(#halftone-white)" />
+      <!-- Rasterized central figure with Kyrven mark in #2CFF05 halftone -->
+      <rect x="850" y="118" width="192" height="106" fill="#1C1E22" />
+      <g transform="translate(902, 126) scale(1.38)" fill="url(#halftone-accent)">
+        <path d="M7 12C17 12 25 16 29 23V57C23 50 16 46 7 46Z" />
+        <path d="M35 23C38 17 42 13 47 10V24H58V43C48 45 40 50 35 57Z" />
+        <path d="M51 9L60 20H51Z" />
+      </g>
+    </g>
+
+    <!-- Document sheet: lower half (Vector blueprint & anchor nodes) -->
+    <g clip-path="url(#doc-bottom)">
+      <rect x="826.5" y="54.5" width="239" height="211" fill="none" stroke="#EDEDED" stroke-opacity="0.2" />
+      <line x1="850.5" y1="54" x2="850.5" y2="266" stroke="#EDEDED" stroke-opacity="0.07" stroke-dasharray="2 4" />
+      <line x1="1041.5" y1="54" x2="1041.5" y2="266" stroke="#EDEDED" stroke-opacity="0.07" stroke-dasharray="2 4" />
+      <rect x="850.5" y="118.5" width="191" height="105" fill="none" stroke="#EDEDED" stroke-opacity="0.22" />
+      <!-- Vector outlines of Kyrven mark -->
+      <g transform="translate(902, 126) scale(1.38)" fill="none" stroke="#EDEDED" stroke-opacity="0.52" stroke-width="1">
+        <path d="M7 12C17 12 25 16 29 23V57C23 50 16 46 7 46Z" />
+        <path d="M35 23C38 17 42 13 47 10V24H58V43C48 45 40 50 35 57Z" />
+        <path d="M51 9L60 20H51Z" />
+      </g>
+      <!-- Vector anchor squares -->
+      <g fill="#0C0D0E" stroke="#EDEDED" stroke-opacity="0.55" stroke-width="1">
+        <rect x="910" y="187" width="4" height="4" />
+        <rect x="940" y="203" width="4" height="4" />
+        <rect x="948" y="203" width="4" height="4" />
+        <rect x="980" y="183" width="4" height="4" />
+        <rect x="848.5" y="221.5" width="4" height="4" />
+        <rect x="1039.5" y="221.5" width="4" height="4" />
+      </g>
+      <!-- Footer vector lines -->
+      <rect x="850.5" y="236.5" width="88" height="5" fill="none" stroke="#EDEDED" stroke-opacity="0.22" />
+      <rect x="950.5" y="236.5" width="76" height="5" fill="none" stroke="#EDEDED" stroke-opacity="0.22" />
+      <rect x="850.5" y="248.5" width="142" height="4" fill="none" stroke="#EDEDED" stroke-opacity="0.14" />
+    </g>
+
+    <!-- Optical phosphor-green scan line -->
+    <rect x="826" y="164" width="240" height="18" fill="url(#scan-falloff)" />
+    <line x1="796" y1="182" x2="1096" y2="182" stroke="#2CFF05" stroke-width="1.5" />
+    <line x1="796" y1="178" x2="796" y2="186" stroke="#2CFF05" stroke-opacity="0.7" stroke-width="1" />
+    <line x1="1096" y1="178" x2="1096" y2="186" stroke="#2CFF05" stroke-opacity="0.7" stroke-width="1" />
+    <rect x="824" y="180" width="4" height="4" fill="#2CFF05" />
+    <rect x="1064" y="180" width="4" height="4" fill="#2CFF05" />
+
+    <!-- Subtle optical labels inside bench -->
+    <text x="768" y="54" fill="#6C7078" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Raster</text>
+    <text x="768" y="274" fill="#6C7078" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Vector</text>
+    <text x="1052" y="54" fill="#F2B866" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">WASM SIMD</text>
+  </g>
+</svg>
