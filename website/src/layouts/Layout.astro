@@ -1,17 +1,26 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/space-grotesk';
-import { Github, ArrowUpRight } from 'lucide-react';
-const { title = 'Kyrven — PDFs, at home in React.', description = 'A React PDF viewer powered by Rust and WebAssembly. Try it in your browser and make it yours.' } = Astro.props;
-const docs = Astro.url.pathname.startsWith('/docs');
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+
+const {
+  title = 'Kyrven — Rust PDF viewer for React',
+  description = 'Render PDFs and images locally in React with Hayro, a Rust and WebAssembly engine running in a web worker.',
+} = Astro.props;
+
+const isDocs = Astro.url.pathname.startsWith('/docs');
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width" />
-    <meta name="description" content={description} /><meta name="theme-color" content="#090b0a" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111213" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64 128x128 256x256" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <title>{title}</title>
@@ -19,14 +28,54 @@ const docs = Astro.url.pathname.startsWith('/docs');
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <a href="/" class="brand" aria-label="Kyrven home"><Logo />kyrven<span class="brand-tag">/ pdf</span></a>
-      <nav aria-label="Main navigation">
-        <a href="/docs/" aria-current={docs ? 'page' : undefined}>Docs</a>
-        <a class="github-link" href="https://github.com/OscarGE11/kyrven-react-pdf-viewer" aria-label="Kyrven on GitHub" target="_blank" rel="noopener noreferrer"><Github size={20} /></a>
-        <a class="button button-small" href="/#install">Install <ArrowUpRight size={16} /></a>
-      </nav>
+      <div class="header-inner">
+        <a href="/" class="brand" aria-label="Kyrven home">
+          <Logo />
+          <span class="brand-name">kyrven</span>
+          <span class="brand-tag">react-pdf</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a class="nav-link" href="/docs/" aria-current={isDocs ? 'page' : undefined}>Docs</a>
+          <a
+            class="nav-icon-link"
+            href="https://github.com/OscarGE11/kyrven-react-pdf-viewer"
+            aria-label="Kyrven on GitHub"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
+          </a>
+          <a class="button button-nav" href="/#install">Install</a>
+        </nav>
+      </div>
     </header>
     <main id="main"><slot /></main>
-    <footer class="site-footer"><a class="brand" href="/"><Logo />kyrven<span class="brand-tag">/ pdf</span></a><p>Built with Rust. Made for React.</p><div><a href="/docs/">Documentation</a><a href="https://github.com/OscarGE11/kyrven-react-pdf-viewer/blob/main/LICENSE">MIT license</a><a href="https://github.com/OscarGE11/kyrven-react-pdf-viewer">GitHub</a></div></footer>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="brand brand-footer" href="/">
+          <Logo />
+          <span class="brand-name">kyrven</span>
+        </a>
+        <p class="footer-meta">Hayro Rust/WASM engine · MIT license</p>
+        <div class="footer-links">
+          <a href="/docs/">Documentation</a>
+          <a href="https://github.com/OscarGE11/kyrven-react-pdf-viewer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a>
+          <a href="https://github.com/OscarGE11/kyrven-react-pdf-viewer" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

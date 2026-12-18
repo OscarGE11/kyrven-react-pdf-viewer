@@ -5,7 +5,7 @@ test('renders the real WASM reader and supports code, local files and docs', asy
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByText('3 pages ready.', { exact: false })).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('canvas').first()).toBeVisible();
+  await expect(page.locator('.playground canvas').first()).toBeVisible();
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
   await expect(page.getByRole('spinbutton', { name: 'Page', exact: true })).toHaveValue('2');
   await page.getByRole('button', { name: 'Rotate right', exact: true }).click();
@@ -19,7 +19,7 @@ test('renders the real WASM reader and supports code, local files and docs', asy
   await page.getByRole('button', { name: 'Reset to sample PDF' }).click();
   await expect(page.locator('.document-caption')).toContainText('The Kyrven field guide.pdf');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect.poll(async () => page.locator('canvas').first().evaluate((canvas: HTMLCanvasElement) => {
+  await expect.poll(async () => page.locator('.playground canvas').first().evaluate((canvas: HTMLCanvasElement) => {
     const context = canvas.getContext('2d');
     if (!context || !canvas.width) return false;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -37,7 +37,7 @@ test('renders the real WASM reader and supports code, local files and docs', asy
 
 test('remembers each PDF rotation across openings', async ({ page }) => {
   await page.goto('/');
-  const canvas = page.locator('canvas').first();
+  const canvas = page.locator('.playground canvas').first();
   const rotateLeft = page.getByRole('button', { name: 'Rotate left', exact: true });
   const rotateRight = page.getByRole('button', { name: 'Rotate right', exact: true });
   const orientation = (angle: number) => expect(canvas).toHaveAttribute('style', new RegExp(`rotate\\(${angle}deg\\)`));

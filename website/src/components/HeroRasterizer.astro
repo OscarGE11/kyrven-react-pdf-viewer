@@ -1,0 +1,419 @@
+---
+---
+<div class="raster-bench" data-raster-bench>
+  <span class="crop-mark crop-tl" aria-hidden="true"></span>
+  <span class="crop-mark crop-tr" aria-hidden="true"></span>
+  <span class="crop-mark crop-bl" aria-hidden="true"></span>
+  <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+  <div class="raster-meta">
+    <span class="raster-label">
+      <span class="raster-dot" aria-hidden="true"></span>
+      Vector to raster · Hayro WASM
+    </span>
+    <span class="raster-coords" data-raster-coords>y: 228px · 7px grid</span>
+  </div>
+
+  <div class="raster-stage">
+    <canvas
+      class="raster-canvas"
+      data-raster-canvas
+      width="560"
+      height="464"
+      role="img"
+      aria-label="Interactive diagram showing PDF vector geometry rasterizing into halftone pixels across a phosphor-green scan line"
+    ></canvas>
+  </div>
+
+  <div class="raster-footer">
+    <span>Rasterized canvas</span>
+    <span>Move pointer to inspect scan</span>
+    <span>Vector paths</span>
+  </div>
+</div>
+
+<script>
+  const benches = document.querySelectorAll<HTMLElement>('[data-raster-bench]');
+
+  benches.forEach(bench => {
+    const canvas = bench.querySelector<HTMLCanvasElement>('[data-raster-canvas]');
+    const coordsEl = bench.querySelector<HTMLElement>('[data-raster-coords]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 560;
+    const H = 464;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    // Document geometry centered inside the 560x464 optical stage
+    const pageW = 308;
+    const pageH = 396;
+    const pageX = Math.round((W - pageW) / 2);
+    const pageY = Math.round((H - pageH) / 2);
+    const cell = 7;
+
+    // Kyrven folded-spread SVG paths (64x64 viewBox) scaled into the central figure
+    const markScale = 1.9;
+    const markSize = 64 * markScale;
+    const markX = pageX + Math.round((pageW - markSize) / 2);
+    const markY = pageY + 136;
+
+    const leftLeaf = new Path2D('M7 12C17 12 25 16 29 23V57C23 50 16 46 7 46Z');
+    const rightLeaf = new Path2D('M35 23C38 17 42 13 47 10V24H58V43C48 45 40 50 35 57Z');
+    const cornerFold = new Path2D('M51 9L60 20H51Z');
+
+    // Offscreen raster buffer: render structured PDF document ONCE
+    const src = document.createElement('canvas');
+    src.width = pageW;
+    src.height = pageH;
+    const sctx = src.getContext('2d', { willReadFrequently: true });
+    if (!sctx) return;
+
+    // Subtle dark base so the page footprint has quiet tonal mass
+    sctx.fillStyle = '#181818';
+    sctx.fillRect(0, 0, pageW, pageH);
+
+    // Running header rule + folio
+    sctx.fillStyle = '#707070';
+    sctx.fillRect(28, 26, 72, 4);
+    sctx.fillStyle = '#888888';
+    sctx.fillRect(pageW - 44, 26, 16, 4);
+    sctx.fillStyle = '#404040';
+    sctx.fillRect(28, 38, pageW - 56, 2);
+
+    // Editorial headline bars
+    sctx.fillStyle = '#f0f0f0';
+    sctx.fillRect(28, 56, 196, 14);
+    sctx.fillRect(28, 76, 148, 14);
+
+    // Subhead bars
+    sctx.fillStyle = '#808080';
+    sctx.fillRect(28, 102, 224, 5);
+    sctx.fillRect(28, 113, 168, 5);
+
+    // Central figure frame (subtle recessed tone)
+    sctx.fillStyle = '#2d2d2d';
+    sctx.fillRect(28, 130, pageW - 56, 136);
+
+    // Kyrven folded-spread emblem drawn in pure green channel (R=0, G=255, B=0) so we detect accent cells cleanly
+    sctx.save();
+    sctx.translate(markX - pageX, markY - pageY);
+    sctx.scale(markScale, markScale);
+    sctx.fillStyle = '#00ff00';
+    sctx.fill(leftLeaf);
+    sctx.fill(rightLeaf);
+    sctx.fill(cornerFold);
+    sctx.restore();
+
+    // Two-column body copy + spec rows below central figure
+    const colY = 284;
+    const colW = 118;
+    const col2X = 28 + colW + 16;
+
+    sctx.fillStyle = '#c8c8c8';
+    sctx.fillRect(28, colY, 84, 7);
+    sctx.fillRect(col2X, colY, 76, 7);
+
+    sctx.fillStyle = '#787878';
+    const leftLines = [114, 104, 110, 74];
+    const rightLines = [110, 96, 116, 62];
+    leftLines.forEach((w, i) => sctx.fillRect(28, colY + 18 + i * 11, w, 4));
+    rightLines.forEach((w, i) => sctx.fillRect(col2X, colY + 18 + i * 11, w, 4));
+
+    // Footer rule & caption
+    sctx.fillStyle = '#3f3f3f';
+    sctx.fillRect(28, pageH - 36, pageW - 56, 2);
+    sctx.fillStyle = '#686868';
+    sctx.fillRect(28, pageH - 24, 92, 4);
+    sctx.fillRect(pageW - 52, pageH - 24, 24, 4);
+
+    // Sample cells once on init (zero getImageData inside render loop)
+    const imgData = sctx.getImageData(0, 0, pageW, pageH).data;
+    type Cell = { x: number; y: number; light: number; accent: boolean; seed: number };
+    const cells: Cell[] = [];
+
+    for (let y = Math.floor(cell / 2); y < pageH; y += cell) {
+      for (let x = Math.floor(cell / 2); x < pageW; x += cell) {
+        const idx = (y * pageW + x) * 4;
+        const r = imgData[idx];
+        const g = imgData[idx + 1];
+        const b = imgData[idx + 2];
+        const isAccent = g > 140 && r < 60 && b < 60;
+        const light = isAccent ? 0.96 : (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        if (light > 0.05) {
+          cells.push({
+            x: pageX + x,
+            y: pageY + y,
+            light,
+            accent: isAccent,
+            seed: Math.sin(x * 12.9898 + y * 78.233) * 43758.5453 % 1,
+          });
+        }
+      }
+    }
+
+    const defaultSplit = pageY + Math.round(pageH * 0.56);
+    let currentY = defaultSplit;
+    let targetY = defaultSplit;
+    let visible = true;
+    let step = 0;
+    let lastDraw = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function drawAnchor(x: number, y: number, highlight = false) {
+      if (!ctx) return;
+      ctx.fillStyle = highlight ? '#2cff05' : '#111213';
+      ctx.strokeStyle = highlight ? '#2cff05' : 'rgba(237, 237, 237, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+      ctx.strokeRect(x - 2, y - 2, 4, 4);
+    }
+
+    function drawVectorHalf(scanY: number) {
+      if (!ctx) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, scanY, W, H - scanY);
+      ctx.clip();
+
+      // Page trim box
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pageX + 0.5, pageY + 0.5, pageW - 1, pageH - 1);
+
+      // Subtle vertical column construction guides
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.06)';
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pageX + 28.5, pageY);
+      ctx.lineTo(pageX + 28.5, pageY + pageH);
+      ctx.moveTo(pageX + pageW - 28.5, pageY);
+      ctx.lineTo(pageX + pageW - 28.5, pageY + pageH);
+      ctx.moveTo(pageX + 154.5, pageY + 276);
+      ctx.lineTo(pageX + 154.5, pageY + pageH - 36);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Header & headline vector boxes
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.2)';
+      ctx.strokeRect(pageX + 28.5, pageY + 26.5, 72, 4);
+      ctx.strokeRect(pageX + pageW - 44.5, pageY + 26.5, 16, 4);
+      ctx.strokeRect(pageX + 28.5, pageY + 56.5, 196, 14);
+      ctx.strokeRect(pageX + 28.5, pageY + 76.5, 148, 14);
+      ctx.strokeRect(pageX + 28.5, pageY + 102.5, 224, 5);
+      ctx.strokeRect(pageX + 28.5, pageY + 113.5, 168, 5);
+
+      // Central figure bounding box
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.22)';
+      ctx.strokeRect(pageX + 28.5, pageY + 130.5, pageW - 57, 135);
+      drawAnchor(pageX + 28.5, pageY + 130.5);
+      drawAnchor(pageX + pageW - 28.5, pageY + 130.5);
+      drawAnchor(pageX + 28.5, pageY + 265.5);
+      drawAnchor(pageX + pageW - 28.5, pageY + 265.5);
+
+      // Kyrven folded-spread vector paths + control vertices
+      ctx.save();
+      ctx.translate(markX, markY);
+      ctx.scale(markScale, markScale);
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.52)';
+      ctx.lineWidth = 1.25 / markScale;
+      ctx.stroke(leftLeaf);
+      ctx.stroke(rightLeaf);
+      ctx.stroke(cornerFold);
+      ctx.restore();
+
+      // Vector bezier vertex anchors on Kyrven emblem
+      const vertices: [number, number][] = [
+        [7, 12], [29, 23], [29, 57], [7, 46],
+        [35, 23], [47, 10], [58, 24], [58, 43], [35, 57],
+        [51, 9], [60, 20],
+      ];
+      vertices.forEach(([vx, vy]) => {
+        drawAnchor(markX + vx * markScale, markY + vy * markScale);
+      });
+
+      // Two-column vector baselines & bounding frames
+      const colY = pageY + 284;
+      const colW = 118;
+      const col2X = pageX + 28 + colW + 16;
+
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.28)';
+      ctx.strokeRect(pageX + 28.5, colY + 0.5, 84, 7);
+      ctx.strokeRect(col2X + 0.5, colY + 0.5, 76, 7);
+
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.16)';
+      const leftLines = [114, 104, 110, 74];
+      const rightLines = [110, 96, 116, 62];
+      leftLines.forEach((w, i) => {
+        const ly = colY + 18 + i * 11;
+        ctx.strokeRect(pageX + 28.5, ly + 0.5, w, 4);
+      });
+      rightLines.forEach((w, i) => {
+        const ly = colY + 18 + i * 11;
+        ctx.strokeRect(col2X + 0.5, ly + 0.5, w, 4);
+      });
+
+      // Footer vector guides
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(pageX + 28, pageY + pageH - 35.5);
+      ctx.lineTo(pageX + pageW - 28, pageY + pageH - 35.5);
+      ctx.stroke();
+      ctx.strokeRect(pageX + 28.5, pageY + pageH - 24.5, 92, 4);
+      ctx.strokeRect(pageX + pageW - 52.5, pageY + pageH - 24.5, 24, 4);
+
+      drawAnchor(pageX + 0.5, pageY + pageH - 0.5);
+      drawAnchor(pageX + pageW - 0.5, pageY + pageH - 0.5);
+
+      ctx.restore();
+    }
+
+    function drawRasterHalf(scanY: number, tick: number) {
+      if (!ctx) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, scanY);
+      ctx.clip();
+
+      // Crisp darkroom page backdrop for rasterized region
+      ctx.fillStyle = '#151618';
+      ctx.fillRect(pageX, pageY, pageW, pageH);
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pageX + 0.5, pageY + 0.5, pageW - 1, pageH - 1);
+
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+        if (c.y - cell > scanY) continue;
+
+        const dist = scanY - c.y;
+        const nearFrontier = dist >= 0 && dist < 24;
+        const microShift =
+          !reducedMotion && nearFrontier && Math.sin(c.seed * 60 + tick * 0.8) > 0.72 ? 0.15 : 0;
+
+        if (c.accent) {
+          const radius = Math.min(cell * 0.44, (0.34 + c.light * 0.1 + microShift * 0.25) * cell);
+          ctx.fillStyle = nearFrontier ? '#7dff64' : '#2cff05';
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const radius = Math.max(0.75, Math.min(cell * 0.42, (c.light * 0.38 + microShift * 0.18) * cell));
+          const alpha = Math.min(0.95, 0.14 + c.light * 0.78);
+          ctx.fillStyle = `rgba(237, 237, 237, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawScanLine(scanY: number) {
+      if (!ctx) return;
+      const x1 = pageX - 28;
+      const x2 = pageX + pageW + 28;
+
+      // Subtle narrow falloff strictly along the trailing side of the optical beam
+      const grad = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 2);
+      grad.addColorStop(0, 'rgba(44, 255, 5, 0)');
+      grad.addColorStop(1, 'rgba(44, 255, 5, 0.16)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(pageX, scanY - 18, pageW, 18);
+
+      // Calibrated 1.5px phosphor-green scan beam
+      ctx.strokeStyle = '#2cff05';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, scanY);
+      ctx.lineTo(x2, scanY);
+      ctx.stroke();
+
+      // Precision edge intersection ticks at page left & right boundaries
+      drawAnchor(pageX + 0.5, scanY, true);
+      drawAnchor(pageX + pageW - 0.5, scanY, true);
+
+      // End calibration ticks
+      ctx.strokeStyle = 'rgba(44, 255, 5, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1, scanY - 4);
+      ctx.lineTo(x1, scanY + 4);
+      ctx.moveTo(x2, scanY - 4);
+      ctx.lineTo(x2, scanY + 4);
+      ctx.stroke();
+    }
+
+    function render(tick: number) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+
+      // Quiet stage calibration ticks along outer perimeter
+      ctx.strokeStyle = 'rgba(237, 237, 237, 0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 28; gx < W; gx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, 6);
+        ctx.moveTo(gx + 0.5, H - 6);
+        ctx.lineTo(gx + 0.5, H);
+        ctx.stroke();
+      }
+
+      drawRasterHalf(currentY, tick);
+      drawVectorHalf(currentY);
+      drawScanLine(currentY);
+
+      if (coordsEl) {
+        const relY = Math.max(0, Math.min(pageH, Math.round(currentY - pageY)));
+        coordsEl.textContent = `y: ${String(relY).padStart(3, '0')}px · ${cell}px grid`;
+      }
+    }
+
+    function setPointerY(clientY: number) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const ratio = (clientY - rect.top) / rect.height;
+      const y = ratio * H;
+      targetY = Math.max(pageY + 24, Math.min(pageY + pageH - 24, y));
+    }
+
+    canvas.addEventListener('pointermove', e => setPointerY(e.clientY));
+    canvas.addEventListener('pointerdown', e => setPointerY(e.clientY));
+    canvas.addEventListener('pointerleave', () => {
+      targetY = defaultSplit;
+    });
+
+    // Initial crisp paint immediately on load
+    render(0);
+
+    if (!reducedMotion) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+      }).observe(canvas);
+
+      const loop = (now: number) => {
+        requestAnimationFrame(loop);
+        if (!visible) return;
+        const delta = targetY - currentY;
+        const moving = Math.abs(delta) > 0.25;
+        if (moving) {
+          currentY += delta * 0.16;
+          render(step);
+          lastDraw = now;
+        } else if (now - lastDraw >= 120) {
+          // 8fps calm frontier update
+          step += 1;
+          render(step);
+          lastDraw = now;
+        }
+      };
+      requestAnimationFrame(loop);
+    }
+  });
+</script>
