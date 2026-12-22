@@ -48,7 +48,7 @@
 - **Off-thread Rust rendering** — Hayro parses and rasterizes PDF pages inside a WebAssembly module worker (`pdf.worker.mjs` + `hayro.wasm`), keeping React state updates and scrolling responsive.
 - **Browser-local privacy** — Pass a `File`, `Blob`, `Uint8Array`, URL string, or `URL` object. Local documents are decoded, viewed, and downloaded strictly in the browser without uploading bytes to a server.
 - **PDFs and images in one API** — Use `PdfViewer` for PDFs, or `DocumentViewer` to auto-detect PDF, JPEG, PNG, WebP, and GIF (with EXIF orientation and still-frame GIFs) using the exact same toolbar.
-- **Themeable and localizable** — Supports `light`, `dark`, `system`, and `custom` hex accent themes, rotation persistence via `onRotationChange`, and partial `ViewerLabels` overrides.
+- **Themeable, localizable, and customizable** — Supports `light`, `dark`, `system`, and `custom` hex accent themes, rotation persistence via `onRotationChange`, partial `ViewerLabels` overrides, and custom toolbar icons via `ViewerIcons`.
 
 ---
 
@@ -133,6 +133,7 @@ Both `PdfViewer` and `DocumentViewer` share the same prop contract:
 | `src` | `string \| URL \| File \| Blob \| Uint8Array` | Required document source. Cross-origin URLs must allow CORS. |
 | `options` | `ViewerOptions` | Layout, zoom, rotation, theme, toolbar, cache, and safety limits. |
 | `labels` | `Partial<ViewerLabels>` | Override button text, accessibility labels, and error formatting. |
+| `icons` | `ViewerIcons` | Override toolbar icons with custom React nodes (SVG, Lucide, Heroicons, text) or pass `null` to hide icons on text buttons. |
 | `assetsUrl` | `string` | Base URL for self-hosted worker/WASM assets when importing from `/static`. |
 | `onLoad` | `(pageCount: number) => void` | Called once the document is parsed and ready. |
 | `onPageChange` | `(page: number) => void` | Called when the active page changes. |
@@ -155,6 +156,31 @@ Both `PdfViewer` and `DocumentViewer` share the same prop contract:
 | `maxCachedPages` | `number` (`1`–`6`) | `6` | Maximum number of page canvases held in memory. |
 | `maxFileBytes` | `number` | `64 MiB` | Lower the maximum allowed document byte size. |
 | `maxPages` | `number` | `2000` | Lower the maximum allowed page count per document. |
+
+### Customizing toolbar icons
+
+All toolbar controls ship with built-in inline SVG icons by default. Pass partial `icons` overrides (`ViewerIcons`) to replace any slot with your own React nodes — such as icons from `lucide-react`, custom `<svg>` elements, or text — or pass `null` to hide an icon on buttons that already have text (`download`, `settings`).
+
+Available icon slots: `previousPage`, `nextPage`, `zoomOut`, `zoomIn`, `fitWidth`, `fitPage`, `rotateLeft`, `rotateRight`, `download`, and `settings` (`fitWidth` and `fitPage` render text-only unless an icon is provided).
+
+```tsx
+import { PdfViewer } from '@kyrven/react-pdf-viewer';
+import { RotateCcw, RotateCw, Download, SlidersHorizontal } from 'lucide-react';
+
+export function CustomIconsReader({ src }: { src: string }) {
+  return (
+    <PdfViewer
+      src={src}
+      icons={{
+        rotateLeft: <RotateCcw size={16} />,
+        rotateRight: <RotateCw size={16} />,
+        download: <Download size={16} />,
+        settings: <SlidersHorizontal size={16} />,
+      }}
+    />
+  );
+}
+```
 
 ### Persisting document rotation
 

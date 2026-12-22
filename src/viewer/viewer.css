@@ -133,6 +133,10 @@
 }
 
 .krpdf-fit button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   padding-inline: 0.45rem;
   font-size: 0.8125rem;
 }
@@ -165,16 +169,29 @@
   -webkit-appearance: none;
 }
 
-.krpdf-chevron {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-right: 1.75px solid currentColor;
-  border-top: 1.75px solid currentColor;
-  transform: translateX(-0.06rem) rotate(45deg);
+.krpdf-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
-.krpdf-chevron-prev {
-  transform: translateX(0.06rem) rotate(-135deg);
+.krpdf-icon-svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  display: block;
+}
+
+.krpdf-icon > :is(svg, img) {
+  display: block;
+  max-width: 1.25rem;
+  max-height: 1.25rem;
+}
+
+.krpdf-fit button .krpdf-icon > :is(svg, img) {
+  max-width: 1rem;
+  max-height: 1rem;
 }
 
 .krpdf-zoom {
@@ -222,40 +239,9 @@
   background: var(--krpdf-control-hover);
 }
 
-.krpdf-download-icon {
-  position: relative;
-  width: 0.875rem;
-  height: 0.75rem;
-  border-bottom: 1.5px solid currentColor;
-}
-
-.krpdf-download-icon::before,
-.krpdf-download-icon::after {
-  position: absolute;
-  left: 50%;
-  content: "";
-}
-
-.krpdf-download-icon::before {
-  top: -0.1rem;
-  height: 0.56rem;
-  border-left: 1.5px solid currentColor;
-  transform: translateX(-50%);
-}
-
-.krpdf-download-icon::after {
-  top: 0.12rem;
-  width: 0.35rem;
-  height: 0.35rem;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.krpdf-gear {
-  font-family: "Segoe UI Symbol", system-ui, sans-serif;
-  font-size: 1.15rem;
-  line-height: 1;
+.krpdf-actions .krpdf-icon-svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .krpdf-settings:not([hidden]) {

@@ -14,6 +14,7 @@ export function DocumentViewer(props: DocumentViewerProps) {
 }
 export type { DocumentViewerProps, DocumentViewerOptions, PdfViewerProps, PdfViewerOptions, PdfViewerTheme } from './PdfViewer.js'
 export type { ViewerLabels } from './labels.js'
+export type { ViewerIcons } from './icons.js'
 export type { ViewerRotation, ViewerZoom } from './pages.js'
 export type { PdfSource } from './source.js'
 

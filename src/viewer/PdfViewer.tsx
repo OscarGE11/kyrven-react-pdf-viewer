@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { saveThemePreference, useViewerTheme, type PdfViewerTheme } from './theme.js'
 import { mountPages, type ViewerZoom, type ViewerRotation } from './pages.js'
 import { openPdf, type EngineAssets, type PdfSource } from './document.js'
 import { openDocument } from './media.js'
 import { defaultLabels, type ViewerLabels } from './labels.js'
+import { defaultIcons, type ViewerIcons } from './icons.js'
 import './viewer.css'
 
 export type { PdfViewerTheme } from './theme.js'
@@ -30,6 +31,7 @@ export interface PdfViewerProps {
   assetsUrl?: string
   options?: PdfViewerOptions
   labels?: ViewerLabels
+  icons?: ViewerIcons
   onLoad?: (pageCount: number) => void
   onPageChange?: (page: number) => void
   onRotationChange?: (rotation: ViewerRotation) => void
@@ -51,6 +53,11 @@ function normalizeColor(value: string | undefined) {
 const boundedZoom = (value: number) =>
   Number.isFinite(value) ? Math.max(0.25, Math.min(3, value)) : 1
 
+function renderIcon(icon: ReactNode) {
+  if (icon === null || icon === undefined || icon === false) return null
+  return <span className="krpdf-icon" aria-hidden="true">{icon}</span>
+}
+
 export function Viewer({
   src,
   assetsUrl,
@@ -58,6 +65,7 @@ export function Viewer({
   acceptImages = false,
   options,
   labels: overrides,
+  icons: iconOverrides,
   onLoad,
   onPageChange,
   onRotationChange,
@@ -65,6 +73,9 @@ export function Viewer({
 }: PdfViewerProps & { engine?: EngineAssets; acceptImages?: boolean }) {
   const labels = { ...defaultLabels, ...Object.fromEntries(
     Object.entries(overrides ?? {}).filter(([, value]) => value !== undefined),
+  ) }
+  const icons: ViewerIcons = { ...defaultIcons, ...Object.fromEntries(
+    Object.entries(iconOverrides ?? {}).filter(([, value]) => value !== undefined),
   ) }
   const [page, setPage] = useState(1)
   const [count, setCount] = useState(0)
@@ -216,7 +227,7 @@ export function Viewer({
                   onClick={() => view.current?.goTo(page - 1)}
                   aria-label={labels.previousPage}
                 >
-                  <span className="krpdf-chevron krpdf-chevron-prev" aria-hidden="true" />
+                  {renderIcon(icons.previousPage)}
                 </button>
                 <label htmlFor={pageInputId}>{labels.page}</label>
                 <input
@@ -236,7 +247,7 @@ export function Viewer({
                   onClick={() => view.current?.goTo(page + 1)}
                   aria-label={labels.nextPage}
                 >
-                  <span className="krpdf-chevron" aria-hidden="true" />
+                  {renderIcon(icons.nextPage)}
                 </button>
               </form>
             )}
@@ -248,7 +259,7 @@ export function Viewer({
                   onClick={() => changeZoom(-0.25)}
                   aria-label={labels.zoomOut}
                 >
-                  −
+                  {renderIcon(icons.zoomOut)}
                 </button>
                 <span className="krpdf-zoom">{Math.max(1, Math.round(zoom * 100))} %</span>
                 <button
@@ -257,24 +268,34 @@ export function Viewer({
                   onClick={() => changeZoom(0.25)}
                   aria-label={labels.zoomIn}
                 >
-                  +
+                  {renderIcon(icons.zoomIn)}
                 </button>
               </div>
             )}
             {toolbar.includes('fit') && (
               <div className="krpdf-control-group krpdf-fit">
                 <button type="button" disabled={!count} aria-pressed={zoomMode === 'fit-width'}
-                  onClick={() => changeZoomMode('fit-width')}>{labels.fitWidth}</button>
+                  onClick={() => changeZoomMode('fit-width')}>
+                  {renderIcon(icons.fitWidth)}
+                  {labels.fitWidth}
+                </button>
                 <button type="button" disabled={!count} aria-pressed={zoomMode === 'fit-page'}
-                  onClick={() => changeZoomMode('fit-page')}>{labels.fitPage}</button>
+                  onClick={() => changeZoomMode('fit-page')}>
+                  {renderIcon(icons.fitPage)}
+                  {labels.fitPage}
+                </button>
               </div>
             )}
             {toolbar.includes('rotate') && (
               <div className="krpdf-control-group" role="group" aria-label={labels.rotate}>
                 <button type="button" disabled={!count} aria-label={labels.rotateLeft}
-                  title={labels.rotateLeft} onClick={() => rotate(-90)}>↶</button>
+                  title={labels.rotateLeft} onClick={() => rotate(-90)}>
+                  {renderIcon(icons.rotateLeft)}
+                </button>
                 <button type="button" disabled={!count} aria-label={labels.rotateRight}
-                  title={labels.rotateRight} onClick={() => rotate(90)}>↷</button>
+                  title={labels.rotateRight} onClick={() => rotate(90)}>
+                  {renderIcon(icons.rotateRight)}
+                </button>
               </div>
             )}
             {(toolbar.includes('settings') || toolbar.includes('download')) && (
@@ -286,7 +307,7 @@ export function Viewer({
                     disabled={download?.source !== src}
                     onClick={() => download?.save(options?.downloadName)}
                   >
-                    <span className="krpdf-download-icon" aria-hidden="true" />
+                    {renderIcon(icons.download)}
                     {download?.kind === 'image' ? labels.downloadImage : labels.downloadPdf}
                   </button>
                 )}
@@ -299,7 +320,7 @@ export function Viewer({
                     aria-controls={settingsId}
                     onClick={() => setSettingsOpen(open => !open)}
                   >
-                    <span className="krpdf-gear" aria-hidden="true">⚙︎</span>
+                    {renderIcon(icons.settings)}
                     {labels.settings}
                   </button>
                 )}
